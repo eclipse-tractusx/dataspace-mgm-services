@@ -40,7 +40,13 @@ For every release, the combined document is stored as `openAPI.yaml` in this fol
 source code of the service. It is exported from the application with:
 
 ```shell
-uv run python -c "import yaml; from scaffold.app import create_app; print(yaml.safe_dump(create_app().openapi(), sort_keys=False))" > docs/api/openAPI.yaml
+uv run python tools/export_openapi.py
+```
+
+To verify that the committed file is up to date without modifying it (as checked in CI):
+
+```shell
+uv run python tools/export_openapi.py --check
 ```
 
 ## NOTICE
