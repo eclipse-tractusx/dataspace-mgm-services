@@ -74,7 +74,7 @@ A token of a test person comes from the real browser flow: Portal IAM, redirect 
 
 ## Start state
 
-Every start of an installation with `IAM_URL` restores the start state of its realm from `iamRealmFile` of its settings, like every other module in memory: `/scaffold/reset` does the same. Accounts get their attributes and portal roles from the file, further accounts and clients are deleted. The realm and its keys stay. With `TEST_TOOLS=false` the realm is never touched. The admin account of the test installation is in `test/.env.test`; `KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` replace it.
+`/scaffold/reset` restores the start state of the realm of an installation with `IAM_URL` from `iamRealmFile` of its settings, like every other module; so does every start with `RESET_ON_START=true`. A start without it keeps the realm, as it keeps the feature databases. Accounts get their attributes and portal roles from the file, further accounts and clients are deleted. The realm and its keys stay. With `TEST_TOOLS=false` the realm is never touched. The admin account of the test installation is in `test/.env.test`; `KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` replace it.
 
 ## Checks
 

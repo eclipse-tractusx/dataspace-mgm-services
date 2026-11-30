@@ -215,8 +215,9 @@ the files under `testdata/` follow it, and entries that 7a does not define say
 The Portal IAM is the Keycloak in `iam/`, started with `docker compose up -d`: one Keycloak with the realm
 `CX-Central` for OSP A and `CX-Central-B` for OSP B. With `IAM_URL` set, an installation validates tokens
 against it, and the stand-ins of C2-M2, C2-M3 and C11-M1 use it through `tools/iam_backend`. Teams of C2-M2
-and C2-M3 call its Admin API as their specs describe. Every start of an installation and `/scaffold/reset`
-restore the start state of its realm. `TEST_TOOLS=false` leaves all test tools out and never touches the realm.
+and C2-M3 call its Admin API as their specs describe. `/scaffold/reset` restores the start state of its realm, and
+so does every start with `RESET_ON_START=true`; a start without it keeps the realm, as it keeps the feature databases.
+`TEST_TOOLS=false` leaves all test tools out, `/scaffold/reset` included, and never touches the realm.
 Without `IAM_URL`, an installation uses the in-memory IAM of `tools/test_iam.py`; `pytest` runs on it.
 
 ## Real wallets (C5-M1)

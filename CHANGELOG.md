@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A start of an installation with the test tools and Keycloak (`IAM_URL`) no longer restores the start state of the realm; it keeps the realm, as it keeps the feature databases, so both stay consistent over a restart. `RESET_ON_START=true` restores the previous behaviour: every start empties the feature databases and restores the realm. `demo.py` sets it for the installations it starts (#101).
 - Update `DEPENDENCIES` with newly approved Eclipse Dash reviews for `click` (#32995), `fastapi` (#32978), and `uvicorn` (#32984) (TRG 7.04).
 
 - **Breaking:** the migrated features are served under readable paths instead of their spec ids: `/api/registration`
@@ -65,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `POST /scaffold/reset`, which empties the whole installation without a sign-in, is served only with the test tools (`TEST_TOOLS=true`); an operated installation (`TEST_TOOLS=false`) no longer offers it (#101, ported from #100 on `7th-cmd`).
 - Startup database persistence: preserve existing feature database records on application startup instead of emptying tables; table reset remains available via explicit scaffold reset and test fixtures ([#101](https://github.com/eclipse-tractusx/dataspace-mgm-services/issues/101)).
 - Enforce database isolation in multi-feature runtimes: refuse startup when plain `DATABASE_URL` is set without dedicated variables for each served feature, preventing table collisions across features (ADR-0003 decision 6, FRAMEWORK 4.9, [#102](https://github.com/eclipse-tractusx/dataspace-mgm-services/issues/102)). Updated Helm chart to automatically derive dedicated feature database URLs when persistence is enabled.
 - C11-M1 Notifications serves its operations with the `operationId` of its spec (`listNotifications`, `getNotification`, …) instead of names FastAPI generated from the paths; `docs/api/openAPI.yaml` is exported again (#106).

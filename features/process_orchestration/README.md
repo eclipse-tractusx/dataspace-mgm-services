@@ -111,7 +111,8 @@ stream event `process-changed` carries the state of a process (IDs, keys and sta
 the feature's own database (`PROCESS_ORCHESTRATION_DATABASE_URL`, then `C12_M1_DATABASE_URL`, then `DATABASE_URL`;
 without one a private in-memory SQLite database). The engine works on its live process objects under its lock
 and writes every change through to the tables; lookups by correlation value and by subject use the indexed
-columns. The installation resets every feature when it starts, so processes do not survive a restart yet.
+columns. A start keeps the tables (the installation resets the features only with `RESET_ON_START=true`), but the
+engine does not load the stored processes back, so processes do not survive a restart yet.
 
 **Run and test it alone.**
 
