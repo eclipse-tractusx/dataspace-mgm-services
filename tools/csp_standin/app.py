@@ -149,8 +149,8 @@ class Csp:
                            options={"verify_aud": False})
             if c.get("iss") != osp_id:
                 raise jwt.InvalidTokenError("iss")
-        except (jwt.PyJWTError, KeyError) as e:
-            return 401, {"error": "invalid_client", "error_description": str(e)}
+        except (jwt.PyJWTError, KeyError):
+            return 401, {"error": "invalid_client", "error_description": "client assertion rejected"}
         now = int(time.time())
         access = jwt.encode({"sub": osp_id, "iat": now, "exp": now + TOKEN_SECONDS, "aud": "csp"},
                             self.access_secret, algorithm="HS256")
