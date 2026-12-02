@@ -180,5 +180,8 @@ async def receive_event(request: Request, authorization: str | None = Header(def
         raise Problem(AREA, 403, "forbidden",
                       detail=f"{event['type']} is not an event of {module} (FRAMEWORK 6, README section 10)")
     _, new = events.receive(event)
-    log.info("event inbox: %s %s from %s%s", event["type"], event["id"], event["source"], "" if new else " (again)")
+    event_type = str(event["type"]).replace("\r", "").replace("\n", "")
+    event_id = str(event["id"]).replace("\r", "").replace("\n", "")
+    event_source = str(event["source"]).replace("\r", "").replace("\n", "")
+    log.info("event inbox: %s %s from %s%s", event_type, event_id, event_source, "" if new else " (again)")
     return Response(status_code=202)
