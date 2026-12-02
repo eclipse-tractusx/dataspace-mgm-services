@@ -176,13 +176,15 @@ def test_6_change_endpoint_only_by_provider(api):
 
 def test_7_delete_with_active_subscription_then_step_8_1(api):
     con = register_caas(api).json()["connectorId"]
-    assert problem(api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("pia")), 409, "subscription-active")
+    blocked = api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("pia"))
+    assert problem(blocked, 409, "subscription-active")
     neighbour_client.stub_subscriptions[SUB] = neighbour_client.stub_subscriptions[SUB] | {"status": "INACTIVE"}
     step = {"processId": PROCESS, "stepRunId": RUN_1, "offerSubscriptionId": SUB}
     r = api.post(f"{BASE_PATH}/steps/deactivate-subscription-connectors", headers=svc("c12-m1"), json=step)
     assert r.status_code == 200 and r.json() == {"stepRunId": RUN_1, "state": "DONE", "result": {"connectorIds": [con]}}
     assert published("ConnectorDeactivated") == [{"connectorId": con, "companyId": HOST}]
-    assert api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("pia")).status_code == 204
+    deleted = api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("pia"))
+    assert deleted.status_code == 204
     assert repository.get(con).status == "INACTIVE" and not published("ConnectorDeleted")
     assert len(published("ConnectorDeactivated")) == 1
     # INACTIVE connectors are left out of lists but stay readable
@@ -218,7 +220,8 @@ def test_9_internal_query_for_c2_m3(api):
 def test_10_new_connector_for_pending_subscription_after_delete(api):
     neighbour_client.stub_subscriptions[SUB] = neighbour_client.stub_subscriptions[SUB] | {"status": "PENDING"}
     con = register_caas(api).json()["connectorId"]
-    assert api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("pia")).status_code == 204
+    deleted = api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("pia"))
+    assert deleted.status_code == 204
     assert repository.get(con).status == "INACTIVE" and repository.get(con).offer_subscription_id == SUB
     assert register_caas(api).status_code == 201       # same name and endpoint: the old one is INACTIVE
 
@@ -243,8 +246,10 @@ def test_11_customer_account_of_the_subscription(api, monkeypatch):
 # ---------------------------------------------------------------- further rules
 def test_delete_company_connector_removes_it(api):
     con = register(api).json()["connectorId"]
-    assert api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("max")).status_code == 404
-    assert api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("erika")).status_code == 204
+    missing = api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("max"))
+    assert missing.status_code == 404
+    deleted = api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("erika"))
+    assert deleted.status_code == 204
     assert repository.get(con) is None
     assert published("ConnectorDeleted") == [{"connectorId": con, "companyId": HOST}]
     assert problem(api.get(f"{BASE_PATH}/connectors/{con}", headers=h("erika")), 404, "not-found")
@@ -314,7 +319,8 @@ def test_step_without_ids_over_http_is_400(api):
 def test_8_1_clears_the_link_of_a_connector_deleted_while_pending(api):
     neighbour_client.stub_subscriptions[SUB] = neighbour_client.stub_subscriptions[SUB] | {"status": "PENDING"}
     con = register_caas(api, technicalUserId=TU).json()["connectorId"]
-    assert api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("pia")).status_code == 204   # INACTIVE, link stays
+    deleted = api.delete(f"{BASE_PATH}/connectors/{con}", headers=h("pia"))
+    assert deleted.status_code == 204   # INACTIVE, link stays
     assert repository.get(con).technical_user_id == TU
     step = {"processId": PROCESS, "stepRunId": RUN_1, "offerSubscriptionId": SUB}            # subscription declined
     r = api.post(f"{BASE_PATH}/steps/deactivate-subscription-connectors", headers=svc("c12-m1"), json=step)

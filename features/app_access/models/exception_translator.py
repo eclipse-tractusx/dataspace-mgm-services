@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
+from typing import ParamSpec, TypeVar
 
 from features.app_access.models.errors import problem
 from features.app_access.models.exception import (
@@ -105,7 +106,12 @@ class ExceptionTranslator:
         return problem(status, name, detail=exc.detail, **ext)
 
 
-def translated[**P, R](endpoint: Callable[P, R]) -> Callable[P, R]:
+P = ParamSpec("P")
+R = TypeVar("R")
+
+
+# CodeQL flags PEP 695 type parameters on decorators as uninitialized local variables.
+def translated(endpoint: Callable[P, R]) -> Callable[P, R]:  # noqa: UP047
     """A controller operation whose service errors leave as Problem Details (the route class of `mount()` turns a
     Problem into its response, any other exception into 500)."""
     @functools.wraps(endpoint)
