@@ -40,7 +40,8 @@ Processes: CSP stand-in `http://localhost:8100`, OSP A `http://localhost:8000`, 
 Keys and the trust list are generated under `runtime/` at each start.
 
 Portal IAM: the Keycloak of `docker compose up -d` (`IAM_URL`, default http://localhost:8080/auth), with the
-realm `CX-Central` for OSP A and `CX-Central-B` for OSP B. Every start restores the start state of the realms.
+realm `CX-Central` for OSP A and `CX-Central-B` for OSP B. The demo starts its installations with
+`RESET_ON_START=true`, so every start restores the start state of the realms and empties the feature databases.
 
 Credentials: OSP A and OSP B run on the route `STUB` of C4-M1 (hackathon, OP-53). `--csp-issuer`
 points `CSP_ISSUER_URL` of OSP B to the issuer API of the CSP stand-in (route `CSP_ISSUER`).
@@ -415,7 +416,8 @@ def start_processes(with_b: bool, csp_issuer: bool = False, small_iam: bool = Fa
     (rt / "csp-trust.json").write_text(json.dumps(trust, indent=2))
     common = {**os.environ, "PYTHONWARNINGS": "ignore", "CSP_URL": f"{csp}/v1", "CSP_TOKEN_URL": f"{csp}/oauth/token",
               "CSP_JWKS_URL": f"{csp}/.well-known/jwks.json", "RETRY_BASE_SECONDS": "1", "RETRY_MAX_SECONDS": "4",
-              "WORKER_POLL_SECONDS": "0.5", "AWAIT_TIMEOUT": "PT60S"}
+              "WORKER_POLL_SECONDS": "0.5", "AWAIT_TIMEOUT": "PT60S",
+              "RESET_ON_START": os.environ.get("RESET_ON_START", "true")}   # the scenarios begin with fresh state
     common.pop("IAM_URL", None)
     iam_env = (lambda realm: {"IAM_URL": iam, "IAM_REALM": realm}) if iam else (lambda realm: {})
     envs = [("csp", ports["CSP"], "tools.csp_standin.app:app", False,

@@ -82,6 +82,7 @@ def test_without_iam_url_the_app_serves_the_in_memory_iam(monkeypatch):
 
 def test_keycloak_replaces_the_in_memory_iam_and_resets_the_realm(monkeypatch):
     monkeypatch.setenv("IAM_URL", "http://iam.test/auth")
+    monkeypatch.setenv("RESET_ON_START", "true")
     calls = []
     monkeypatch.setattr(keycloak_admin, "reset_realm", lambda: calls.append(1))
     paths = _paths(scaffold_app.create_app())
@@ -90,9 +91,19 @@ def test_keycloak_replaces_the_in_memory_iam_and_resets_the_realm(monkeypatch):
     assert any(p.startswith("/ebw/") for p in paths)
 
 
+def test_a_start_keeps_the_realm_like_the_databases(monkeypatch):
+    """A restart must not reset the realm while the feature databases keep the accounts (#101)."""
+    monkeypatch.setenv("IAM_URL", "http://iam.test/auth")
+    monkeypatch.delenv("RESET_ON_START", raising=False)
+    monkeypatch.setattr(keycloak_admin, "reset_realm", lambda: pytest.fail("a start must keep the realm"))
+    scaffold_app.create_app()
+
+
 def test_a_real_iam_is_never_reset(monkeypatch):
+    """Not even when an operated installation asks for fresh state at start (`RESET_ON_START=true`)."""
     monkeypatch.setenv("IAM_URL", "http://iam.test/auth")
     monkeypatch.setenv("TEST_TOOLS", "false")
+    monkeypatch.setenv("RESET_ON_START", "true")
     monkeypatch.setattr(keycloak_admin, "reset_realm", lambda: pytest.fail("the realm must stay"))
     assert not any(p.startswith("/ebw/") for p in _paths(scaffold_app.create_app()))
 

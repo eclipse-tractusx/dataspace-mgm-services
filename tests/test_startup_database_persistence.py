@@ -26,7 +26,8 @@
 
 Starting the application (scaffold create_app, runtimes create_runtime) creates tables
 that do not exist yet but keeps existing data in persistent database tables.
-Explicit resets (/scaffold/reset, reset_all) continue to drop and recreate tables for tests.
+Explicit resets (/scaffold/reset with the test tools, reset_all, RESET_ON_START=true) continue to
+drop and recreate tables for tests.
 """
 import os
 import sqlite3
@@ -122,3 +123,36 @@ def test_scaffold_reset_still_empties_database(tmp_path: Path, monkeypatch):
     with sqlite3.connect(db_file) as conn:
         after = conn.execute("select count(*) from notification").fetchone()[0]
     assert after == 0, f"Expected table to be emptied on explicit reset, got {after}"
+
+
+@pytest.mark.parametrize("test_tools", ["true", "false"])
+def test_reset_on_start_gives_every_start_fresh_state(tmp_path: Path, monkeypatch, test_tools):
+    """`RESET_ON_START=true` is the opt-in for set-ups that want an empty installation at every start."""
+    db_file = tmp_path / "notif_reset_on_start.db"
+    monkeypatch.setenv("TEST_TOOLS", test_tools)
+    monkeypatch.setenv("NOTIFICATIONS_DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
+    with TestClient(create_runtime(n)):
+        n.on_event({
+            "specversion": "1.0", "id": "e-3", "source": "urn:c1-m2", "type": "ApplicationSubmitted",
+            "time": "2026-11-20T09:00:00Z",
+            "data": {"applicationId": "11111111-1111-1111-1111-111111111111",
+                     "companyId": "22222222-2222-2222-2222-222222222222",
+                     "applicantSub": "33333333-3333-3333-3333-333333333333"},
+        })
+    database.dispose()
+    with sqlite3.connect(db_file) as conn:
+        assert conn.execute("select count(*) from notification").fetchone()[0] == 2
+
+    monkeypatch.setenv("RESET_ON_START", "true")
+    create_runtime(n)
+    database.dispose()
+    with sqlite3.connect(db_file) as conn:
+        assert conn.execute("select count(*) from notification").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("test_tools, served", [("true", True), ("false", False)])
+def test_scaffold_reset_is_served_only_with_the_test_tools(monkeypatch, test_tools, served):
+    """`POST /scaffold/reset` empties the whole installation without a sign-in: a test tool, never in operation."""
+    monkeypatch.setenv("TEST_TOOLS", test_tools)
+    paths = {getattr(route, "path", "") for route in create_runtime(n).routes}
+    assert ("/scaffold/reset" in paths) is served

@@ -118,6 +118,11 @@ export C2_M2_DATABASE_URL=postgresql://postgres:local-test-only@localhost:5432/c
 uv run python demo.py
 ```
 
+Restart and data: a start keeps the data of an installation, its feature databases and the realm of the test Portal
+IAM alike, also with the test tools (`TEST_TOOLS=true`, the default). `RESET_ON_START=true` gives every start fresh
+state, for example for a test set-up. `POST /scaffold/reset` empties the whole installation without a sign-in, so it is
+served only with the test tools; an operated installation sets `TEST_TOOLS=false`.
+
 Build and run the container image:
 
 ```shell
