@@ -1,0 +1,16 @@
+# Paths TruffleHog skips (trufflehog.yml, --exclude-paths): one regular
+# expression per line. Each entry holds local/test/example URLs, not secrets.
+#
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Local and container development PostgreSQL URLs (test-only credentials).
+^INSTALL\.md$
+^charts/dataspace-mgm/values-domain-clusters\.yaml$
+^docker-compose\.domain-clusters\.yml$
+^features/company_profile/README\.md$
+
+# Unit and integration tests asserting redaction or local test DB URLs.
+^tests/test_c3_m1_store_backend\.py$
+^tests/test_c6_m1_connectors\.py$
