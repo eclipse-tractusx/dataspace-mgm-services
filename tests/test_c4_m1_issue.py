@@ -32,6 +32,7 @@ from __future__ import annotations
 import datetime as dt
 import threading
 import uuid
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -632,7 +633,7 @@ def test_readme_8_1_credential_issuer_route_needs_the_did_document_location(osp_
     assert_problem(issue(osp, cid("u4")), 409, "wallet-not-ready", retryable=False)
     no_rows_created(cid("u4"))
     assert wallet_fake.holder_access_calls == []
-    assert [u for u in calls if u.startswith("http://cred-issuer.test")] == []
+    assert [u for u in calls if urlsplit(u).hostname == "cred-issuer.test"] == []
 
 
 # ------------------------------------------------------------------------------ README 12.3: interface.reset

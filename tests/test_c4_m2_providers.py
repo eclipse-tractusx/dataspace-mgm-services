@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import json
 import logging
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 import httpx
 import jwt
@@ -808,7 +808,14 @@ def test_builtin_https_resolution_fetches_did_json_by_the_did_web_rules(osp_fact
 
 def test_builtin_resolution_uses_https_only(osp_factory, companies, monkeypatch):
     # README 11.4: "HTTPS only", timeout 10 seconds
-    spy = Spy(monkeypatch, lambda m, u, kw: httpx.Response(404) if "csp-wallet.example.org/" in u and "/did.json" in u else None)
+    spy = Spy(
+        monkeypatch,
+        lambda m, u, kw: (
+            httpx.Response(404)
+            if urlsplit(u).hostname == "csp-wallet.example.org" and urlsplit(u).path.endswith("/did.json")
+            else None
+        ),
+    )
     osp = osp_factory(env={"CSP_WALLET_URL": CSP_URL + "/wallet/v1"}, csp=True)
     osp.csp_register(CSP_BPN)
     create(osp, "csp", "CSP")

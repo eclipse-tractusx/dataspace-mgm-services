@@ -69,7 +69,8 @@ def test_waits_double_from_five_seconds_up_to_ten_minutes(monkeypatch):
 
 def test_a_delivered_job_is_finished():
     calls = []
-    assert retry.needs_another(lambda: calls.append(1), "R16/e1", 1) is False and calls == [1]
+    another = retry.needs_another(lambda: calls.append(1), "R16/e1", 1)
+    assert another is False and calls == [1]
 
 
 def test_an_unreachable_neighbour_asks_for_another_attempt(caplog):

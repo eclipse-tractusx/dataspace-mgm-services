@@ -142,7 +142,8 @@ def test_co_viewer_may_see_and_delete_but_not_change(client, erika, hans):
     other = client.patch(f"{_users(PROVIDER)}/{account}", headers=hans, json={"name": "x"})
     assert other.status_code == 403 and other.json()["type"] == "urn:c2-m3:problem:not-owner"
     assert client.post(f"{_users(PROVIDER)}/{account}/credentials/rotate", headers=hans).status_code == 403
-    assert client.delete(f"{_users(PROVIDER)}/{account}", headers=hans).status_code == 204
+    deleted = client.delete(f"{_users(PROVIDER)}/{account}", headers=hans)
+    assert deleted.status_code == 204
 
 
 def test_update_rotate_and_delete_by_the_owner(client, erika):
@@ -151,7 +152,8 @@ def test_update_rotate_and_delete_by_the_owner(client, erika):
     assert changed.status_code == 200 and changed.json()["name"] == "Renamed"
     rotated = client.post(f"{_users(CUSTOMER)}/{account}/credentials/rotate", headers=erika)
     assert rotated.status_code == 200 and rotated.json()["secret"]
-    assert client.delete(f"{_users(CUSTOMER)}/{account}", headers=erika).status_code == 204
+    deleted = client.delete(f"{_users(CUSTOMER)}/{account}", headers=erika)
+    assert deleted.status_code == 204
     assert client.get(_users(CUSTOMER), headers=erika).json()["total"] == 0
 
 

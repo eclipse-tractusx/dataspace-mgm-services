@@ -168,5 +168,7 @@ def test_wallet_did_document_resolves_and_accounts_follow_c4_m2_11_3(world):
     assert c.post("/wallet/v1/wallets/BPNL00000000OSPA/accounts", json={"externalId": "tu-1"}, headers=a).status_code == 409
     assert c.post("/wallet/v1/wallets/BPNL00000000OSPA/accounts", json={"externalId": "tu-2"},
                   headers=h(world, OSP_B)).status_code == 403
-    assert c.delete("/wallet/v1/wallets/BPNL00000000OSPA/accounts/tu-1", headers=a).status_code == 204
-    assert c.delete("/wallet/v1/wallets/BPNL00000000OSPA/accounts/tu-1", headers=a).status_code == 204
+    first_del = c.delete("/wallet/v1/wallets/BPNL00000000OSPA/accounts/tu-1", headers=a)
+    assert first_del.status_code == 204
+    second_del = c.delete("/wallet/v1/wallets/BPNL00000000OSPA/accounts/tu-1", headers=a)
+    assert second_del.status_code == 204
